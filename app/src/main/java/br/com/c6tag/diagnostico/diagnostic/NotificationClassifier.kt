@@ -68,6 +68,10 @@ class NotificationClassifier {
 
         var amountStart = phrasePositions.single() + phrase.length
         while (amountStart < field.length && field[amountStart].isWhitespace()) amountStart++
+        if (amountStart < field.length && field[amountStart] == ':') {
+            amountStart++
+            while (amountStart < field.length && field[amountStart].isWhitespace()) amountStart++
+        }
         if (!field.startsWith(CURRENCY_PREFIX, startIndex = amountStart, ignoreCase = true)) {
             return FieldResult.Incomplete
         }
@@ -107,9 +111,14 @@ class NotificationClassifier {
 
     private fun isTruncatedAmountPrefix(amountPart: String): Boolean {
         val trimmed = amountPart.trimStart()
-        if (trimmed.isEmpty()) return true
-        if (trimmed.any(Char::isWhitespace)) return false
-        if (!TRUNCATED_AMOUNT_PREFIX.matches(trimmed)) return false
+        val withoutEllipsis = when {
+            trimmed.endsWith("...") -> trimmed.dropLast(3)
+            trimmed.endsWith("…") -> trimmed.dropLast(1)
+            else -> trimmed
+        }
+        if (withoutEllipsis.isEmpty()) return true
+        if (withoutEllipsis.any(Char::isWhitespace)) return false
+        if (!TRUNCATED_AMOUNT_PREFIX.matches(withoutEllipsis)) return false
         return true
     }
 

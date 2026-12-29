@@ -19,6 +19,19 @@ class MovementPolicyTest {
     }
 
     @Test
+    fun newDebitWithColonInUpdatedC6NotificationAppliesAutomatically() {
+        val updatedC6Event = debit(
+            text = "Você usou seu C6 Tag no dia 28/12/2026, às 21:18. " +
+                "Valor a debitar: R$ 21,75. Pedágio SP294 5515 LESTEOESTE PARAPUA SP.",
+        )
+
+        assertEquals(
+            MovementDecision.Apply(MovementKind.TAG_DEBIT, 2_175L, 7_825L),
+            policy.decide(observation(event = updatedC6Event), context()),
+        )
+    }
+
+    @Test
     fun pixAddsCentsAndDebitCanMakeBalanceNegative() {
         assertEquals(
             MovementDecision.Apply(MovementKind.PIX_CREDIT, 100L, 10_100L),

@@ -29,6 +29,49 @@ class NotificationClassifierTest {
     }
 
     @Test
+    fun debitAcceptsColonAfterMovementPhraseInUpdatedC6Format() {
+        val text =
+            "Você usou seu C6 Tag no dia 28/12/2026, às 21:18. " +
+                "Valor a debitar: R$ 21,75. Pedágio SP294 5515 LESTEOESTE PARAPUA SP."
+
+        val result = classifier.classify(
+            title = "Débito C6 Tag",
+            text = text,
+            bigText = null,
+            lines = emptyList(),
+            groupSummary = false,
+        )
+
+        assertEquals(CandidateKind.TAG_DEBIT, result.kind)
+        assertEquals(2175L, result.amountCents)
+    }
+
+    @Test
+    fun debitWithColonAndTruncatedEllipsisTextFallsBackToBigText() {
+        val result = classifier.classify(
+            title = "Débito C6 Tag",
+            text = "Você usou seu C6 Tag no dia 28/12/2026, às 21:18. Valor a debitar: R$ 10,8...",
+            bigText = "Você usou seu C6 Tag no dia 28/12/2026, às 21:18. Valor a debitar: R$ 10,83. Pedágio SP294 5515 LESTEOESTE PARAPUA SP.",
+            lines = emptyList(),
+            groupSummary = false,
+        )
+
+        assertEquals(CandidateKind.TAG_DEBIT, result.kind)
+        assertEquals(1083L, result.amountCents)
+    }
+
+    @Test
+    fun pixCreditAcceptsOptionalColonAfterMovementPhrase() {
+        val result = classify(
+            title = "Você recebeu um Pix",
+            text = "Pix recebido no valor de: R$ 250,00, em 28/12/2026.",
+        )
+
+        assertEquals(CandidateKind.PIX_CREDIT, result.kind)
+        assertEquals(25000L, result.amountCents)
+    }
+
+    @Test
     fun pixCreditUsesBrazilianAmount() {
         val result = classify(
             title = "Você recebeu um Pix",
